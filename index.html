@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Test Event Check In 2027</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f6fa;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:500px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align:center;
+    color:#0056b3;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    font-size:18px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    margin-top:15px;
+    padding:15px;
+    font-size:18px;
+    background:#28a745;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+#message{
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.success{
+    color:green;
+}
+
+.error{
+    color:red;
+}
+
+.warning{
+    color:orange;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Test Event Check In 2027</h1>
+
+<p>
+Please enter the mobile number used during registration.
+</p>
+
+<input
+    type="text"
+    id="phoneInput"
+    placeholder="Enter mobile number"
+/>
+
+<button onclick="checkIn()">
+    Check In
+</button>
+
+<div id="message"></div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  query,
+  where,
+  getDocs,
+  updateDoc
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBYn6CLpDMilpBIwSAKUgup1gNZfii6H0Y",
+  authDomain: "test-event-check-in-outreach.firebaseapp.com",
+  projectId: "test-event-check-in-outreach",
+  storageBucket: "test-event-check-in-outreach.firebasestorage.app",
+  messagingSenderId: "974008483320",
+  appId: "1:974008483320:web:0099f52e22721de309ea0d"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.checkIn = async function(){
+
+    const phoneInput =
+        document.getElementById("phoneInput");
+
+    const message =
+        document.getElementById("message");
+
+    const enteredPhone =
+        phoneInput.value
+        .replace(/\s+/g,"")
+        .trim();
+
+    if(!enteredPhone){
+
+        message.className = "error";
+
+        message.innerHTML =
+        "❌ Please enter your mobile number.";
+
+        return;
+    }
+
+    const attendeeQuery =
+        query(
+            collection(db,"attendees"),
+            where(
+                "phone",
+                "==",
+                enteredPhone
+            )
+        );
+
+    const results =
+        await getDocs(attendeeQuery);
+
+    if(results.empty){
+
+        message.className = "error";
+
+        message.innerHTML =
+        "❌ Mobile number not found.";
+
+        return;
+    }
+
+ if(results.size > 1){
+
+    message.className = "warning";
+
+    message.innerHTML =
+    `
+    ⚠️ Multiple registrations found.<br><br>
+    Please proceed to the registration counter.
+    `;
+
+    return;
+}
+
+const attendee =
+    results.docs[0];
+
+    const data =
+        attendee.data();
+
+    if(data.checkedIn){
+
+        message.className =
+        "warning";
+
+        message.innerHTML =
+        "⚠️ This mobile number has already checked in.";
+
+        return;
+    }
+
+ await updateDoc(
+    attendee.ref,
+    {
+        CheckedIn: true,
+        CheckInTime: new Date().toLocaleString(
+            "en-HK",
+            {
+                timeZone: "Asia/Hong_Kong",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false
+            }
+        )
+    }
+);
+
+    message.className =
+        "success";
+
+    message.innerHTML =
+        `
+        ✅ Check-in successful.<br><br>
+        Please show this screen to our staff
+        to collect your souvenir.
+        `;
+
+};
+
+</script>
+
+</body>
+
+</html>

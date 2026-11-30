@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Attendee Import Tool</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f6fa;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+h1{
+    color:#0056b3;
+}
+
+input[type=file]{
+    margin-top:20px;
+    width:100%;
+}
+
+button{
+    margin-top:20px;
+    padding:15px;
+    background:#28a745;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+#result{
+    margin-top:20px;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Firebase Attendee Import Tool</h1>
+
+<p>Select Responses.csv</p>
+
+<input
+    type="file"
+    id="csvFile"
+    accept=".csv"
+/>
+
+<button onclick="importCSV()">
+Import Attendees
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBYn6CLpDMilpBIwSAKUgup1gNZfii6H0Y",
+  authDomain: "test-event-check-in-outreach.firebaseapp.com",
+  projectId: "test-event-check-in-outreach",
+  storageBucket: "test-event-check-in-outreach.firebasestorage.app",
+  messagingSenderId: "974008483320",
+  appId: "1:974008483320:web:0099f52e22721de309ea0d"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.importCSV = async function(){
+
+    const file =
+        document.getElementById('csvFile').files[0];
+
+    if(!file){
+
+        alert("Please select a CSV file");
+
+        return;
+
+    }
+
+    const text =
+        await file.text();
+
+    const rows =
+        text.trim().split(/\r?\n/);
+
+    const headers =
+        rows[0]
+        .split(",")
+        .map(h => h.trim());
+
+    let imported = 0;
+
+    for(let i = 1; i < rows.length; i++){
+
+        const cols =
+            rows[i].split(",");
+
+        const attendee = {};
+
+        headers.forEach((header,index)=>{
+
+            attendee[header] =
+                cols[index]
+                ? cols[index].trim()
+                : "";
+
+        });
+
+        await addDoc(
+
+            collection(db,"attendees"),
+
+            {
+
+                Id:
+                    attendee["Id"],
+
+                "Start time":
+                    attendee["Start time"],
+
+                "Completion time":
+                    attendee["Completion time"],
+
+                Email:
+                    attendee["Email"],
+
+                Name:
+                    attendee["Name"],
+
+                "First Name":
+                    attendee["First Name"],
+
+                "Last Name":
+                    attendee["Last Name"],
+
+                email1:
+                    attendee["email1"],
+
+                OriginalPhone:
+                    attendee["Tel number"],
+
+                phone:
+                    attendee["NormalizedPhone"],
+
+                "workshop date":
+                    attendee["workshop date"],
+
+                Consent:
+                    attendee["Consent"],
+
+                CheckedIn:
+                    attendee["CheckedIn"] === "true",
+
+                CheckInTime:
+                    attendee["CheckInTime"]
+
+            }
+
+        );
+
+        imported++;
+
+    }
+
+    document.getElementById("result")
+        .innerHTML =
+        "✅ Imported "
+        + imported +
+        " attendee(s)";
+
+}
+
+</script>
+
+</body>
+</html>

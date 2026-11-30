@@ -1,0 +1,83 @@
+<!DOCTYPE**tml>
+<html>
+<head>
+<meta charset=***F-8">
+<title>Attendance Export</t**le**</head>
+
+<body>
+
+<h**Attendance**xport Tool</h1>
+
+<button onclick=**xport**V()">
+Export Attendance CSV
+</but**n>
+
+**cript type="module">
+
+import { in**ializeApp }
+**om "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+imp**t {
+  getFirestore,
+  collection,** getDocs
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfi**= {
+  apiKey: "AIzaSyBYn6CLpDMilp**wSAKUgup**NZfii6H0Y",
+**authDomain: "test-event-check-in-**treach.firebaseapp.com",
+  projec**d: "**st-event-check-in-outreach",
+  st**ageBucket**"test-event-check-in-outreach.fir**asestorage.app",
+  messagingSende**d: "**4008483320",
+  appId: "**974008483320:web:0099**2e22721de309ea0d**};
+
+const app = initializeApp(fir**aseConfig);
+**nst db = getFirestore(app);
+
+wind**.exportCSV** async function(){
+
+    const sna**hot =
+        await getDocs(
+    **      collection(db,"attendees")
+**      );
+
+    let csv =
+        "**,First Name,Last Name,email1,Orig**al**one,CheckedIn,CheckInTime\n";
+
+  **snapshot.forEach(doc=>{
+
+       **onst** = doc.data();
+
+        csv +=
+  **   **"${d.Id || ""}",`**
+        `"${d["First Name"] ||**"}",` +
+        `"${d**Last Name"] || ""}",` +
+        `**{**email1 || ""}",` +
+        `"**d.OriginalPhone || ""}",` +
+**      `"${d.CheckedIn || false**,` +
+        `"${d.CheckInTime**| ""}"\n`;
+
+    });
+
+   **onst blob =
+        new Blob**            [csv],
+            {
+**              type:"text**sv"
+            }
+        );
+
+   **onst link =
+        document.crea**Element("a");
+
+**  link.href =
+        URL.createO**ectURL(blob**
+
+    link.download =
+       **Attendance_Report.csv";
+
+    link**lick();
+**
+
+</script>
+
+</body**</html>
