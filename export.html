@@ -1,83 +1,142 @@
-<!DOCTYPE**tml>
+<!DOCTYPE html>
 <html>
 <head>
-<meta charset=***F-8">
-<title>Attendance Export</t**le**</head>
+<meta charset="UTF-8">
+<title>Attendance Export Tool</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    padding:20px;
+}
+
+button{
+    padding:15px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+</style>
+
+</head>
 
 <body>
 
-<h**Attendance**xport Tool</h1>
+<h1>Attendance Export Tool</h1>
 
-<button onclick=**xport**V()">
+<button onclick="exportCSV()">
 Export Attendance CSV
-</but**n>
+</button>
 
-**cript type="module">
+<script type="module">
 
-import { in**ializeApp }
-**om "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-imp**t {
+import {
   getFirestore,
-  collection,** getDocs
+  collection,
+  getDocs
 }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const firebaseConfi**= {
-  apiKey: "AIzaSyBYn6CLpDMilp**wSAKUgup**NZfii6H0Y",
-**authDomain: "test-event-check-in-**treach.firebaseapp.com",
-  projec**d: "**st-event-check-in-outreach",
-  st**ageBucket**"test-event-check-in-outreach.fir**asestorage.app",
-  messagingSende**d: "**4008483320",
-  appId: "**974008483320:web:0099**2e22721de309ea0d**};
+const firebaseConfig = {
+  apiKey: "AIzaSyBYn6CLpDMilpBIwSAKUgup1gNZfii6H0Y",
+  authDomain: "test-event-check-in-outreach.firebaseapp.com",
+  projectId: "test-event-check-in-outreach",
+  storageBucket: "test-event-check-in-outreach.firebasestorage.app",
+  messagingSenderId: "974008483320",
+  appId: "1:974008483320:web:0099f52e22721de309ea0d"
+};
 
-const app = initializeApp(fir**aseConfig);
-**nst db = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-wind**.exportCSV** async function(){
+window.exportCSV = async function(){
 
-    const sna**hot =
+    const snapshot =
         await getDocs(
-    **      collection(db,"attendees")
-**      );
+            collection(db,"attendees")
+        );
+
+    const headers = [
+
+        "Id",
+        "Start time",
+        "Completion time",
+        "Email",
+        "Name",
+        "First Name",
+        "Last Name",
+        "email1",
+        "OriginalPhone",
+        "workshop date",
+        "Consent",
+        "CheckedIn",
+        "CheckInTime"
+
+    ];
 
     let csv =
-        "**,First Name,Last Name,email1,Orig**al**one,CheckedIn,CheckInTime\n";
+        headers.join(",") + "\n";
 
-  **snapshot.forEach(doc=>{
+    snapshot.forEach(doc=>{
 
-       **onst** = doc.data();
+        const d = doc.data();
+
+        const row = [
+
+            d["Id"] || "",
+            d["Start time"] || "",
+            d["Completion time"] || "",
+            d["Email"] || "",
+            d["Name"] || "",
+            d["First Name"] || "",
+            d["Last Name"] || "",
+            d["email1"] || "",
+            d["OriginalPhone"] || "",
+            d["workshop date"] || "",
+            d["Consent"] || "",
+            d["CheckedIn"] || false,
+            d["CheckInTime"] || ""
+
+        ];
 
         csv +=
-  **   **"${d.Id || ""}",`**
-        `"${d["First Name"] ||**"}",` +
-        `"${d**Last Name"] || ""}",` +
-        `**{**email1 || ""}",` +
-        `"**d.OriginalPhone || ""}",` +
-**      `"${d.CheckedIn || false**,` +
-        `"${d.CheckInTime**| ""}"\n`;
+            row.map(v =>
+                `"${String(v).replace(/"/g,'""')}"`
+            ).join(",");
+
+        csv += "\n";
 
     });
 
-   **onst blob =
-        new Blob**            [csv],
+    const blob =
+        new Blob(
+            [csv],
             {
-**              type:"text**sv"
+                type:
+                "text/csv;charset=utf-8;"
             }
         );
 
-   **onst link =
-        document.crea**Element("a");
+    const url =
+        URL.createObjectURL(blob);
 
-**  link.href =
-        URL.createO**ectURL(blob**
+    const link =
+        document.createElement("a");
+
+    link.href = url;
 
     link.download =
-       **Attendance_Report.csv";
+        "Attendance_Report.csv";
 
-    link**lick();
-**
+    link.click();
+
+};
 
 </script>
 
-</body**</html>
+</body>
+</html>
