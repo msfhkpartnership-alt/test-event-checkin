@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,63 +8,226 @@
 
 <style>
 
-body{
-    font-family:Arial,sans-serif;
-    background:#f5f6fa;
-    margin:0;
-    padding:20px;
-}
-
-.container{
-    max-width:500px;
-    margin:40px auto;
-    background:white;
-    padding:30px;
-    border-radius:10px;
-    box-shadow:0 2px 8px rgba(0,0,0,.1);
-}
-
-h1{
-    text-align:center;
-    color:#0056b3;
-}
-
-input{
-    width:100%;
-    padding:15px;
-    font-size:18px;
+*{
     box-sizing:border-box;
 }
 
-button{
+body{
+
+    margin:0;
+    padding:20px;
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    background:
+        linear-gradient(
+            180deg,
+            #f8fafc,
+            #eef2f7
+        );
+
+    min-height:100vh;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+}
+
+.container{
+
     width:100%;
-    margin-top:15px;
-    padding:15px;
-    font-size:18px;
-    background:#28a745;
+    max-width:520px;
+
+    background:white;
+
+    padding:40px 30px;
+
+    border-radius:24px;
+
+    box-shadow:
+        0 10px 30px
+        rgba(0,0,0,.08);
+
+}
+
+.event-badge{
+
+    display:inline-block;
+
+    padding:8px 15px;
+
+    background:#d71920;
     color:white;
+
+    border-radius:999px;
+
+    font-size:14px;
+    font-weight:600;
+
+    margin-bottom:20px;
+}
+
+.logo{
+
+    display:block;
+
+    width:100px;
+    margin:0 auto 20px auto;
+}
+
+h1{
+
+    margin:0;
+
+    text-align:center;
+
+    color:#1f2937;
+
+    font-size:32px;
+    line-height:1.2;
+}
+
+.subtitle{
+
+    margin-top:18px;
+
+    text-align:center;
+
+    color:#6b7280;
+
+    line-height:1.6;
+}
+
+.input-label{
+
+    display:block;
+
+    margin-top:30px;
+    margin-bottom:10px;
+
+    font-weight:600;
+
+    color:#374151;
+}
+
+input{
+
+    width:100%;
+
+    padding:18px;
+
+    border:2px solid #e5e7eb;
+
+    border-radius:14px;
+
+    font-size:22px;
+
+    outline:none;
+}
+
+input:focus{
+
+    border-color:#d71920;
+
+}
+
+button{
+
+    width:100%;
+
+    margin-top:20px;
+
+    padding:18px;
+
     border:none;
-    border-radius:6px;
+
+    border-radius:14px;
+
+    background:#d71920;
+
+    color:white;
+
+    font-size:20px;
+
+    font-weight:700;
+
     cursor:pointer;
 }
 
-#message{
-    margin-top:20px;
-    font-size:18px;
-    font-weight:bold;
+button:hover{
+
+    opacity:.95;
+
+}
+
+.message{
+
+    margin-top:25px;
+
+    padding:20px;
+
+    border-radius:14px;
+
     text-align:center;
+
+    font-size:18px;
+
+    line-height:1.7;
 }
 
 .success{
-    color:green;
+
+    background:#ecfdf3;
+    color:#15803d;
+    border:2px solid #86efac;
 }
 
 .error{
-    color:red;
+
+    background:#fef2f2;
+    color:#b91c1c;
+    border:2px solid #fecaca;
 }
 
 .warning{
-    color:orange;
+
+    background:#fff7ed;
+    color:#c2410c;
+    border:2px solid #fdba74;
+}
+
+.footer{
+
+    margin-top:25px;
+
+    text-align:center;
+
+    font-size:14px;
+
+    color:#6b7280;
+}
+
+@media(max-width:480px){
+
+    .container{
+
+        padding:30px 22px;
+    }
+
+    h1{
+
+        font-size:28px;
+    }
+
+    input{
+
+        font-size:20px;
+    }
+
 }
 
 </style>
@@ -76,23 +238,63 @@ button{
 
 <div class="container">
 
-<h1>Test Event Check In 2027</h1>
+<div style="text-align:center">
 
-<p>
+<span class="event-badge">
+Attendance Check-In
+</span>
+
+</div>
+
+<!-- Optional Logo -->
+<!--
+<img
+    src="logo.png"
+    class="logo"
+    alt="Event Logo">
+-->
+
+<h1>
+Test Event Check In 2027
+</h1>
+
+<p class="subtitle">
+
+Welcome.
+
 Please enter the mobile number used during registration.
+
 </p>
 
+<label
+    class="input-label">
+
+Mobile Number
+
+</label>
+
 <input
-    type="text"
+    type="tel"
     id="phoneInput"
     placeholder="Enter mobile number"
 />
 
 <button onclick="checkIn()">
-    Check In
+
+Check In
+
 </button>
 
-<div id="message"></div>
+<div
+    id="message">
+</div>
+
+<div class="footer">
+
+Need assistance?<br>
+Please approach the registration counter.
+
+</div>
 
 </div>
 
@@ -126,10 +328,14 @@ const db = getFirestore(app);
 window.checkIn = async function(){
 
     const phoneInput =
-        document.getElementById("phoneInput");
+        document.getElementById(
+            "phoneInput"
+        );
 
     const message =
-        document.getElementById("message");
+        document.getElementById(
+            "message"
+        );
 
     const enteredPhone =
         phoneInput.value
@@ -138,7 +344,8 @@ window.checkIn = async function(){
 
     if(!enteredPhone){
 
-        message.className = "error";
+        message.className =
+        "message error";
 
         message.innerHTML =
         "❌ Please enter your mobile number.";
@@ -148,7 +355,10 @@ window.checkIn = async function(){
 
     const attendeeQuery =
         query(
-            collection(db,"attendees"),
+            collection(
+                db,
+                "attendees"
+            ),
             where(
                 "phone",
                 "==",
@@ -157,11 +367,14 @@ window.checkIn = async function(){
         );
 
     const results =
-        await getDocs(attendeeQuery);
+        await getDocs(
+            attendeeQuery
+        );
 
     if(results.empty){
 
-        message.className = "error";
+        message.className =
+        "message error";
 
         message.innerHTML =
         "❌ Mobile number not found.";
@@ -169,29 +382,33 @@ window.checkIn = async function(){
         return;
     }
 
- if(results.size > 1){
+    if(results.size > 1){
 
-    message.className = "warning";
+        message.className =
+        "message warning";
 
-    message.innerHTML =
-    `
-    ⚠️ Multiple registrations found.<br><br>
-    Please proceed to the registration counter.
-    `;
+        message.innerHTML =
+        `
+        ⚠️ Multiple registrations found.<br><br>
+        Please proceed to the registration counter.
+        `;
 
-    return;
-}
+        return;
+    }
 
-const attendee =
-    results.docs[0];
+    const attendee =
+        results.docs[0];
 
     const data =
         attendee.data();
 
-    if(data.checkedIn){
+    if(
+        data.CheckedIn
+        === true
+    ){
 
         message.className =
-        "warning";
+        "message warning";
 
         message.innerHTML =
         "⚠️ This mobile number has already checked in.";
@@ -199,40 +416,50 @@ const attendee =
         return;
     }
 
- await updateDoc(
-    attendee.ref,
-    {
-        CheckedIn: true,
-        CheckInTime: new Date().toLocaleString(
-            "en-HK",
-            {
-                timeZone: "Asia/Hong_Kong",
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: false
-            }
-        )
-    }
-);
+    await updateDoc(
+        attendee.ref,
+        {
+            CheckedIn:true,
+
+            CheckInTime:
+                new Date()
+                .toLocaleString(
+                    "en-HK",
+                    {
+                        timeZone:
+                            "Asia/Hong_Kong",
+
+                        year:"numeric",
+                        month:"2-digit",
+                        day:"2-digit",
+                        hour:"2-digit",
+                        minute:"2-digit",
+                        second:"2-digit",
+
+                        hour12:false
+                    }
+                )
+        }
+    );
 
     message.className =
-        "success";
+    "message success";
 
     message.innerHTML =
-        `
-        ✅ Check-in successful.<br><br>
-        Please show this screen to our staff
-        to collect your souvenir.
-        `;
+    `
+    ✅ Check-in successful.<br><br>
+
+    Please show this screen to our staff
+    to collect your souvenir.
+    `;
+
+    phoneInput.value = "";
+
+    phoneInput.focus();
 
 };
 
 </script>
 
 </body>
-
 </html>
